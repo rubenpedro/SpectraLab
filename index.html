@@ -5032,5 +5032,46 @@
 <script src="js/script_engine.js"></script>
 <script src="js/script_commands.js"></script>
 <script src="js/script_ui.js"></script>
+<!-- iPad Pencil input adapter -->
+<style>#screenCanvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }</style>
+<script>
+(function () {
+  const canvas = document.getElementById('screenCanvas');
+  let active = null;
+  function mouse(type, e, buttons) {
+    canvas.dispatchEvent(new MouseEvent(type, {
+      bubbles: true, cancelable: true, view: window,
+      clientX: e.clientX, clientY: e.clientY,
+      screenX: e.screenX, screenY: e.screenY,
+      button: 0, buttons: buttons
+    }));
+  }
+  canvas.addEventListener('pointerdown', function(e) {
+    if (e.pointerType !== 'pen' || active !== null) return;
+    e.preventDefault();
+    active = e.pointerId;
+    canvas.setPointerCapture(active);
+    mouse('mousedown', e, 1);
+  }, {passive:false});
+  canvas.addEventListener('pointermove', function(e) {
+    if (e.pointerId !== active) return;
+    e.preventDefault();
+    const points = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const p of points.length ? points : [e]) mouse('mousemove', p, 1);
+  }, {passive:false});
+  function finish(e) {
+    if (e.pointerId !== active) return;
+    e.preventDefault();
+    active = null;
+    mouse('mouseup', e, 0);
+  }
+  canvas.addEventListener('pointerup', finish);
+  canvas.addEventListener('pointercancel', finish);
+  canvas.addEventListener('lostpointercapture', finish);
+  canvas.addEventListener('click', function(e) {
+    if (e.pointerType === 'pen') { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+})();
+</script>
 </body>
 </html>
