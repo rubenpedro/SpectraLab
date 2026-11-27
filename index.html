@@ -5033,10 +5033,11 @@
 <script src="js/script_commands.js"></script>
 <script src="js/script_ui.js"></script>
 <!-- iPad Pencil input adapter -->
-<style>#screenCanvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }</style>
+<style>#screenCanvas, #spriteEditorCanvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }</style>
 <script>
 (function () {
-  const canvas = document.getElementById('screenCanvas');
+  for (const canvas of [document.getElementById('screenCanvas'), document.getElementById('spriteEditorCanvas')]) {
+  if (!canvas) continue;
   let active = null;
   function mouse(type, e, buttons) {
     canvas.dispatchEvent(new MouseEvent(type, {
@@ -5071,6 +5072,7 @@
   canvas.addEventListener('click', function(e) {
     if (e.pointerType === 'pen') { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
+  }
 })();
 </script>
 </body>
